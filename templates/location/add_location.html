@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Додати локацію{% endblock %}
+
+{% block content %}
+<h2>Додати нову локацію</h2>
+
+<form method="post">
+    {% csrf_token %}
+    <label>Назва:</label><br>
+    <input type="text" name="name" required><br>
+
+    <label>Адреса:</label><br>
+    <input type="text" name="address" required><br>
+
+    <label>Опис:</label><br>
+    <textarea name="description"></textarea><br>
+
+    <label>Категорії:</label><br>
+    {% for cat in categories %}
+        <input type="checkbox" name="categories" value="{{ cat.id }}"> {{ cat.name }}<br>
+    {% endfor %}
+
+    <button type="submit">Додати</button>
+</form>
+
+<a href="{% url 'home' %}">Назад до списку локацій</a>
+{% endblock %}

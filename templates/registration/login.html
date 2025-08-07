@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% extends "base.html" %}
+{% load static %}
+{% block content %}
+  <h2>Вхід</h2>
+
+  {% if form.errors %}
+    <p style="color:red;">Невірний логін або пароль. Спробуйте ще раз.</p>
+  {% endif %}
+
+  {% if messages %}
+    <ul>
+      {% for message in messages %}
+        <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Увійти</button>
+  </form>
+
+  <p>Не маєте акаунту? <a href="{% url 'register' %}">Зареєструватися</a></p>
+  <p><a href="{% url 'password_reset' %}">Забули пароль?</a></p>
+{% endblock %}
+</title>
+</head>
+<body>
+
+</body>
+</html>

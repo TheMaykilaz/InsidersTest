@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %} MiyTest{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+    <header>
+        <h1><a href="{% url 'home' %}">Карта Локацій</a></h1>
+        {% if user.is_authenticated %}
+            <p>Вітаю, {{ user.email }} | <a href="{% url 'logout' %}">Вийти</a></p>
+        {% else %}
+            <p><a href="{% url 'login' %}">Увійти</a> | <a href="{% url 'register' %}">Реєстрація</a></p>
+        {% endif %}
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2025</p>
+    </footer>
+</body>
+</html>

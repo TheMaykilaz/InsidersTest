@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Головна{% endblock %}
+
+{% block content %}
+<h2>Пошук локацій</h2>
+
+<form method="get" action=".">
+    <input type="text" name="search" placeholder="Пошук..." value="{{ search_query }}">
+    <select name="category">
+        <option value="">Всі категорії</option>
+        {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if category_id == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="min_rating">
+        <option value="">Всі рейтинги</option>
+        {% for i in "12345" %}
+            <option value="{{ i }}" {% if min_rating == i %}selected{% endif %}>від {{ i }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Фільтрувати</button>
+</form>
+
+<hr>
+
+<h2>Локації</h2>
+{% if user.is_authenticated %}
+    <a href="{% url 'location_add' %}">Додати нову локацію</a>
+{% else %}
+    <p>Щоб додати локацію, будь ласка, <a href="{% url 'login' %}">увійдіть</a>.</p>
+{% endif %}
+
+<ul>
+    {% for location in locations %}
+        <li>
+            <h3>{{ location.name }} ({{ location.avg_rating|default:"0" }})</h3>
+            <p>{{ location.description }}</p>
+            <p>Адреса: {{ location.address }}</p>
+            <p>Категорії: {{ location.categories.all|join:", " }}</p>
+
+            <!-- Форми рейтингу і відгуку -->
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'add_rating' location.id %}">
+                    {% csrf_token %}
+                    <label>Оцініть локацію (1-5):</label>
+                    <input type="number" name="value" min="1" max="5" required>
+                    <button type="submit">Оцінити</button>
+                </form>
+
+                <form method="post" action="{% url 'add_review' location.id %}">
+                    {% csrf_token %}
+                    <label>Ваш відгук:</label><br>
+                    <textarea name="text" rows="3" required></textarea><br>
+                    <button type="submit">Додати відгук</button>
+                </form>
+            {% else %}
+                <p><a href="{% url 'login' %}">Увійдіть</a>, щоб оцінити та залишити відгук</p>
+            {% endif %}
+
+            <h4>Відгуки:</h4>
+            <ul>
+                {% for review in location.reviews.all %}
+                    <li>{{ review.user.email }}: {{ review.text }}</li>
+                {% empty %}
+                    <li>Відгуків немає.</li>
+                {% endfor %}
+            </ul>
+        </li>
+    {% empty %}
+        <li>Локації не знайдено.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
